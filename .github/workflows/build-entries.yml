@@ -1,0 +1,22 @@
+name: Build the lists with the new entries
+on: {push: {branches: [build-entries]}}
+permissions: {contents: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          npm run validate
+          npm run generate
+          npm run check-generated
+          git reset -q --soft HEAD~1
+          rm .github/workflows/build-entries.yml
+          git add -A
+          git status --short
+          git diff --cached --stat
+          git -c user.name=ArabyHost -c user.email=support@arabyhost.com commit -qm "Add ArabyHost Domains and ArabyHost Hosting"
+          git push -qf origin HEAD:refs/heads/add-arabyhost
